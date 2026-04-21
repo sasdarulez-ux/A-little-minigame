@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sasda Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  color: lime;
+  text-align: center;
+}
+
+/* MATRIX */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -3;
+}
+
+/* TITLE */
+h1 {
+  font-size: 60px;
+  margin-top: 50px;
+  text-shadow: 0 0 10px lime, 0 0 30px lime;
+}
+
+/* BUTTON */
+button {
+  padding: 15px 40px;
+  font-size: 20px;
+  border: none;
+  border-radius: 12px;
+  background: purple;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 15px purple, 0 0 40px purple;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 30px purple, 0 0 80px purple;
+}
+
+/* GAME UI */
+#gameUI {
+  margin-top: 20px;
+  text-shadow: 0 0 10px lime;
+}
+
+/* OUTPUT */
+#message {
+  margin-top: 20px;
+  font-size: 20px;
+}
+
+/* RESTART */
+#restart {
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<h1>&lt;SASDA_DEV/&gt;</h1>
+<p>やばい Twin You Gotta Lock In </p>
+
+<button onclick="clickGame()">CLICK</button>
+
+<div id="gameUI">
+  <h2>Score: <span id="score">0</span></h2>
+  <h3>Time: <span id="time">10</span>s</h3>
+  <h3>Combo: x<span id="combo">1</span></h3>
+  <h3>High Score: <span id="highScore">0</span></h3>
+</div>
+
+<p id="message">Click That Thang</p>
+
+<button id="restart" onclick="location.reload()">Restart</button>
+
+<script>
+let score = 0;
+let timeLeft = 10;
+let combo = 1;
+let highScore = localStorage.getItem("highScore") || 0;
+
+document.getElementById("highScore").innerText = highScore;
+
+let gameActive = true;
+
+// CLICK FUNCTION
+function clickGame() {
+  if (!gameActive) return;
+
+  score += combo;
+  combo++;
+
+  document.getElementById("score").innerText = score;
+  document.getElementById("combo").innerText = combo;
+
+  let messages = [
+    "-_-",
+    "You're so fast~",
+    "aughhhhhhhhhh",
+    "oughhhh don't stop",
+    "やめてください～"
+  ];
+
+  let randomIndex = Math.floor(Math.random() * messages.length);
+  document.getElementById("message").innerText = messages[randomIndex];
+}
+
+// TIMER
+let timer = setInterval(() => {
+  if (!gameActive) return;
+
+  timeLeft--;
+  document.getElementById("time").innerText = timeLeft;
+
+  if (timeLeft <= 0) {
+    gameActive = false;
+
+    if (score > highScore) {
+      localStorage.setItem("highScore", score);
+      document.getElementById("highScore").innerText = score;
+    }
+
+    document.getElementById("message").innerText = "Game Over 💀";
+  }
+}, 1000);
+
+// MATRIX EFFECT
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01アイウエオカキクケコ";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = Array(Math.floor(columns)).fill(1);
+
+function draw() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "lime";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+
+    drops[i]++;
+  }
+}
+
+setInterval(draw, 33);
+</script>
+
+</body>
+</html>
